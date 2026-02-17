@@ -1,0 +1,49 @@
+services:
+  backend:
+    build: ./backend
+    image: ${DOCKER_USER:-ganesh02004}/docker_learn:backend
+    container_name: backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      MONGO_URI: mongodb://admin:qwerty@mongo:27017/studentdb?authSource=admin
+      MONGO_DB: studentdb
+      MONGO_COLLECTION: students
+    depends_on:
+      - mongo
+
+  frontend:
+    build: ./frontend
+    image: ${DOCKER_USER:-ganesh02004}/docker_learn:frontend
+    container_name: frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+  mongo:
+    image: mongo:7
+    container_name: mongo
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: qwerty
+    volumes:
+      - ./mongo-data:/data/db
+
+  mongo-express:
+    image: mongo-express
+    container_name: mongo-express
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: qwerty
+      ME_CONFIG_MONGODB_URL: mongodb://admin:qwerty@mongo:27017/?authSource=admin
+    depends_on:
+      - mongo
